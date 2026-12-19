@@ -395,6 +395,47 @@
   ul.history .h-value{font-weight:850;white-space:nowrap}
   ul.history li.fresh{border-color:var(--amber);background:var(--amber-soft)}
 
+
+  /* ---------- Chat pengunjung ---------- */
+  .side-banner{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin:4px 0 18px;padding:14px 18px;border-radius:14px;
+    background:var(--charcoal);color:#eef2ec;border-left:8px solid var(--amber);
+  }
+  .side-banner b{font-size:1.05rem}
+  .side-banner span{color:#c3cec4;font-size:.93rem}
+  .chat-shell{
+    max-width:440px;margin:0 auto;width:100%;
+    background:var(--wa-bg);border-radius:26px;border:1px solid var(--line);
+    box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+  }
+  .chat-body{padding:16px 14px 10px;height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+  @media (max-width:560px){.chat-body{height:380px}}
+  .msg{max-width:86%;padding:10px 13px;border-radius:10px;font-size:.94rem;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .msg.agent{background:var(--wa-bubble);border-top-left-radius:2px;align-self:flex-start}
+  .msg.user{background:#dcf8c6;color:#14231a;border-top-right-radius:2px;align-self:flex-end}
+  @media (prefers-color-scheme: dark){.msg.user{background:#005c4b;color:#e7ffdb}}
+  .msg.typing{color:var(--muted);font-style:italic}
+  .quick-row{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 4px}
+  .quick-btn{
+    border:1.5px solid var(--green-2);color:var(--green-2);background:var(--surface);
+    border-radius:999px;padding:8px 14px;font-weight:750;font-size:.88rem;min-height:40px;
+  }
+  .quick-btn:hover{background:var(--green-soft)}
+  .chat-input-row{display:flex;gap:8px;padding:10px 14px 14px}
+  .chat-input-row input{flex:1;min-width:0;border-radius:999px}
+  .chat-input-row .btn{flex:none;border-radius:999px;padding:12px 20px}
+  .owner-notif-empty{color:var(--muted);font-size:.95rem}
+  .offer-summary{display:grid;gap:8px;font-size:.95rem}
+  .offer-summary div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px dashed var(--line);padding-bottom:7px}
+  .offer-summary span{color:var(--muted)}
+  .offer-summary b{text-align:right;overflow-wrap:anywhere}
+  .sent-status{
+    margin-top:14px;border:1.5px solid var(--green-2);background:var(--green-soft);
+    border-radius:12px;padding:13px 15px;font-weight:800;display:none;
+  }
+  .sent-status.show{display:block}
+
   /* ---------- Closing summary ---------- */
   .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
   @media (max-width:720px){.summary-grid{grid-template-columns:1fr}}
@@ -426,7 +467,7 @@
       <span class="badge badge-premium">Contoh paket Premium</span>
     </div>
     <h1>Simulasi AI Agent <span class="accent">Gudang Rongsok</span></h1>
-    <p class="lede">Agent membantu menerima penawaran barang bekas, mengatur penjemputan, memantau stok gudang, dan mengabari owner saat ada penjualan. Coba klik alurnya di bawah ini.</p>
+    <p class="lede">Satu sistem, dua sisi: pengunjung dilayani agent di depan (tanya harga, jual barang, minta jemput), owner dibantu agent di belakang (penawaran, stok, iklan, notif closing). Data yang sama menghubungkan keduanya. Coba klik alurnya di bawah ini.</p>
     <div class="trust-row" aria-label="Keunggulan usaha">
       <span class="trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2b705" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5 7l7-2 7 2M5 7l-2.5 6a3.5 3.5 0 0 0 5 0L5 7Zm14 0l-2.5 6a3.5 3.5 0 0 0 5 0L19 7ZM12 6v12M8 21h8"/></svg>Timbangan jujur</span>
       <span class="trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2b705" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h20M4 17V8h11v9M15 11h4l3 3v3"/><circle cx="7" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/></svg>Armada sendiri: pick-up s.d. truk fuso</span>
@@ -434,6 +475,7 @@
     </div>
     <p class="data-note">Semua nama, stok, harga, dan transaksi di halaman ini adalah data contoh untuk simulasi. Halaman ini tidak terhubung ke akun, gudang, atau WhatsApp sungguhan.</p>
     <nav class="toc" aria-label="Isi halaman">
+      <a href="#pengunjung"><span class="toc-num">💬</span>Chat Pengunjung</a>
       <a href="#penawaran"><span class="toc-num">1</span>Terima Penawaran</a>
       <a href="#stok"><span class="toc-num">2</span>Pantau Stok &amp; Harga</a>
       <a href="#iklan"><span class="toc-num">3</span>Iklan &amp; Reposting</a>
@@ -443,6 +485,65 @@
 </header>
 
 <main class="wrap">
+
+
+  <!-- ============ SISI PENGUNJUNG ============ -->
+  <div class="side-banner"><b>Sisi Pengunjung — di depan</b><span>Agent menyambut dan melayani orang yang mau jual barang bekas, langsung dari web.</span></div>
+
+  <section class="block" id="pengunjung" aria-labelledby="judul-pengunjung">
+    <div class="block-head">
+      <div class="step-num" aria-hidden="true">💬</div>
+      <div>
+        <h2 id="judul-pengunjung">AI Agent untuk Pengunjung</h2>
+        <p class="sub">Pengunjung tidak perlu isi formulir panjang. Agent menjawab pertanyaan harga, area jemput, dan pembayaran, lalu mengumpulkan penawaran sedikit demi sedikit lewat chat — dan meneruskannya ke owner.</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="chat-shell">
+          <div class="phone-head">
+            <div class="avatar" aria-hidden="true">GR</div>
+            <div>
+              <div class="who">Agent Gudang Rongsok</div>
+              <div class="online">online — siap bantu jual barang bekas</div>
+            </div>
+          </div>
+          <div class="chat-body" id="chat-body" aria-live="polite" aria-label="Simulasi chat dengan agent"></div>
+          <div class="quick-row" id="quick-row" aria-label="Pilihan cepat"></div>
+          <form class="chat-input-row" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Ketik pesan… mis. harga tembaga berapa?" autocomplete="off" aria-label="Ketik pesan untuk agent">
+            <button type="submit" class="btn btn-primary" id="btn-chat-kirim">Kirim</button>
+          </form>
+        </div>
+        <div class="btn-row" style="max-width:440px;margin-left:auto;margin-right:auto">
+          <button type="button" class="btn btn-ghost" id="btn-chat-reset">Mulai ulang chat</button>
+        </div>
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <h3>Yang diterima owner</h3>
+        <p class="owner-notif-empty" id="owner-notif-empty">Belum ada penawaran dari chat. Coba klik <b>“Mau jual barang”</b> di chat, lalu jawab pertanyaan agent sampai selesai — ringkasannya akan muncul di sini, persis seperti yang owner terima.</p>
+        <div id="owner-notif" hidden>
+          <div class="wa-draft show" style="margin-top:0">
+            <div class="wa-label">Notifikasi ringkasan ke owner</div>
+            <div class="notif-bubble" id="owner-notif-text"></div>
+            <div class="notif-time">baru saja ✓✓</div>
+          </div>
+          <h3 style="margin-top:18px">Ringkasan penawaran</h3>
+          <div class="offer-summary" id="offer-summary"></div>
+          <div class="sent-status" id="sent-status" role="status">✓ Penawaran terkirim ke owner — lanjut diproses agent di Sisi Owner bagian 1.</div>
+        </div>
+        <ul class="note-list">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Agent memberi <b>kisaran harga contoh</b>, bukan harga pasti. Harga final setelah barang ditimbang di lokasi.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Penawaran dari chat masuk ke data yang sama dengan formulir web — owner tidak mulai dari nol.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kalau pengunjung butuh bicara dengan manusia, agent menyerahkan chat ke owner lewat WhatsApp.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="side-banner"><b>Sisi Owner — di belakang</b><span>Penawaran dari pengunjung diteruskan ke sini: diatur penjemputannya, dipantau stoknya, sampai notif closing.</span></div>
 
   <!-- ============ 1. TERIMA PENAWARAN ============ -->
   <section class="block" id="penawaran" aria-labelledby="judul-penawaran">
@@ -694,6 +795,7 @@
       <div class="summary-card agent">
         <h3>Yang agent kerjakan</h3>
         <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Melayani chat pengunjung: jawab harga, area jemput, pembayaran, kumpulkan penawaran</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Membaca penawaran masuk dan memperkirakan armada yang pas</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Menyusun jadwal jemput dan menyiapkan draf balasan WhatsApp</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Memantau stok gudang dan harga, mengusulkan waktu jual ke pabrik</span></li>
@@ -1116,11 +1218,259 @@
     $("closing-hint").textContent = "Setiap klik mensimulasikan satu penjualan dari stok gudang di bagian 2 — stoknya ikut berkurang.";
   });
 
+
+  /* ================= Sisi pengunjung: chat ================= */
+  var PRICE_RANGES = {
+    besi:       "Kisaran contoh besi & baja scrap: Rp4.500–5.500/kg, tergantung jenis dan kondisi (plat, pipa, tulangan, mesin beda-beda).",
+    tembaga:    "Kisaran contoh tembaga: Rp68.000–78.000/kg. Kuningan lebih rendah, sekitar Rp38.000–45.000/kg. Tergantung bersih tidaknya kabel/pipanya.",
+    kardus:     "Kisaran contoh kertas & kardus: Rp1.500–2.000/kg, tergantung kering dan rapi tidaknya. Arsip kantor juga kami terima.",
+    elektronik: "Kisaran contoh elektronik & mesin bekas: Rp8.000–15.000/kg, sangat tergantung jenisnya (CPU, AC split, genset rusak beda-beda)."
+  };
+  var PRICE_NOTE = "\n\nItu kisaran contoh ya, Kak — harga final mengikuti hasil timbang dan kondisi barang di lokasi, ditimbang transparan di depan Kakak.";
+  var chatState = { stage:"idle", offer:{} };
+  var chatBusy = false;
+
+  function chatScroll(){
+    var body = $("chat-body");
+    body.scrollTop = body.scrollHeight;
+  }
+  function addMsg(text, who){
+    var div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    $("chat-body").appendChild(div);
+    chatScroll();
+    return div;
+  }
+  function agentSay(text, quick){
+    if (chatBusy) return;
+    chatBusy = true;
+    var typing = addMsg("Agent sedang mengetik…", "agent typing");
+    setTimeout(function(){
+      typing.remove();
+      addMsg(text, "agent");
+      setQuick(quick || defaultQuick());
+      chatBusy = false;
+    }, reduceMotion ? 0 : 650);
+  }
+  function defaultQuick(){
+    return ["Mau jual barang","Harga besi berapa?","Bisa jemput ke mana?","Cara pembayaran?"];
+  }
+  function setQuick(list){
+    var row = $("quick-row");
+    row.innerHTML = "";
+    list.forEach(function(label){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "quick-btn";
+      b.textContent = label;
+      b.addEventListener("click", function(){ userSay(label); });
+      row.appendChild(b);
+    });
+  }
+  function detectCommodity(t){
+    if (/tembaga|kuningan|kabel|radiator/.test(t)) return "tembaga";
+    if (/kardus|kertas|arsip|koran|buku/.test(t)) return "kardus";
+    if (/elektronik|cpu|komputer|ac |ac$|genset|mesin|kulkas|mesin cuci/.test(t)) return "elektronik";
+    if (/besi|baja|plat|pipa|tulangan|scrap/.test(t)) return "besi";
+    return null;
+  }
+  function parseWeight(t){
+    var m = t.replace(/\./g,"").match(/(\d+(?:,\d+)?)\s*(ton|kg|kilo|kwintal|kuintal)?/);
+    if (!m) return null;
+    var n = parseFloat(m[1].replace(",","."));
+    if (!n || n <= 0) return null;
+    if (m[2] === "ton") n *= 1000;
+    if (m[2] === "kwintal" || m[2] === "kuintal") n *= 100;
+    return Math.round(n);
+  }
+  function startOffer(){
+    chatState.stage = "jenis";
+    chatState.offer = {};
+    agentSay("Siap, Kak. Mau jual barang apa? Pilih di bawah atau ketik sendiri — besi, tembaga/kuningan, kertas/kardus, atau elektronik/mesin bekas.",
+      ["Besi & baja scrap","Tembaga & kuningan","Kertas & kardus","Elektronik & mesin","Batal"]);
+  }
+  function finishOffer(){
+    var o = chatState.offer;
+    var armada = armadaFor(o.berat);
+    chatState.stage = "done";
+    agentSay("Terima kasih, Kak " + o.nama + ". Ringkasannya:\n"
+      + "• Barang: " + COMMODITIES[o.jenis].name + "\n"
+      + "• Perkiraan berat: " + fmtKg(o.berat) + "\n"
+      + "• Lokasi jemput: " + o.lokasi + "\n"
+      + "• Armada yang disiapkan: " + armada.name + "\n\n"
+      + "Penawaran Kakak sudah saya teruskan ke owner. Nanti owner menghubungi " + o.wa
+      + " untuk konfirmasi jadwal jemput. Barang ditimbang di lokasi, harga final mengikuti hasil timbang, pembayaran kontan/transfer setelah muat.",
+      ["Mau jual barang lain","Harga besi berapa?","Selesai, terima kasih"]);
+    // Panel owner
+    $("owner-notif-empty").hidden = true;
+    $("owner-notif").hidden = false;
+    $("owner-notif-text").textContent =
+      "Penawaran baru dari chat pengunjung\n"
+      + o.nama + " (" + o.wa + ")\n"
+      + COMMODITIES[o.jenis].name + ", estimasi " + fmtKg(o.berat) + "\n"
+      + "Lokasi jemput: " + o.lokasi + "\n"
+      + "Armada usulan agent: " + armada.name + " — tinggal owner oke-kan jadwalnya.";
+    var rows = [
+      ["Nama", o.nama], ["WhatsApp", o.wa],
+      ["Jenis barang", COMMODITIES[o.jenis].name],
+      ["Perkiraan berat", fmtKg(o.berat)],
+      ["Lokasi jemput", o.lokasi],
+      ["Armada usulan", armada.name]
+    ];
+    var box = $("offer-summary");
+    box.innerHTML = "";
+    rows.forEach(function(r){
+      var d = document.createElement("div");
+      var sp = document.createElement("span"); sp.textContent = r[0];
+      var b = document.createElement("b"); b.textContent = r[1];
+      d.appendChild(sp); d.appendChild(b); box.appendChild(d);
+    });
+    $("sent-status").classList.add("show");
+  }
+  function handleOfferInput(raw, t){
+    var o = chatState.offer;
+    if (/^batal/.test(t)){
+      chatState.stage = "idle"; chatState.offer = {};
+      agentSay("Baik, Kak, penawarannya saya batalkan. Kalau mau tanya harga atau jual barang lain, silakan saja.");
+      return true;
+    }
+    if (chatState.stage === "jenis"){
+      var key = detectCommodity(t);
+      if (!key){
+        agentSay("Maaf Kak, barangnya yang mana ya? Kami membeli besi & baja scrap, tembaga & kuningan, kertas & kardus, dan elektronik & mesin bekas. Pilih salah satu di bawah.",
+          ["Besi & baja scrap","Tembaga & kuningan","Kertas & kardus","Elektronik & mesin","Batal"]);
+        return true;
+      }
+      o.jenis = key;
+      chatState.stage = "berat";
+      agentSay(COMMODITIES[key].name + ", siap. " + PRICE_RANGES[key] + PRICE_NOTE
+        + "\n\nPerkiraan beratnya berapa kg, Kak? Boleh kira-kira saja.",
+        ["100 kg","500 kg","1.000 kg","3.500 kg","Batal"]);
+      return true;
+    }
+    if (chatState.stage === "berat"){
+      var kg = parseWeight(t);
+      if (!kg){
+        agentSay("Perkiraan beratnya berapa kg, Kak? Contoh: 300 kg, atau 2 ton. Kira-kira saja tidak apa-apa.",
+          ["100 kg","500 kg","1.000 kg","3.500 kg","Batal"]);
+        return true;
+      }
+      o.berat = kg;
+      chatState.stage = "lokasi";
+      var armada = armadaFor(kg);
+      agentSay("Estimasi " + fmtKg(kg) + " — nanti kami siapkan " + armada.name.toLowerCase() + " (" + armada.note + ")."
+        + "\n\nLokasi jemputnya di mana, Kak? Sebutkan daerah/kecamatannya saja dulu.",
+        ["Sukabumi kota","Cisaat","Cibadak","Batal"]);
+      return true;
+    }
+    if (chatState.stage === "lokasi"){
+      o.lokasi = raw.trim();
+      chatState.stage = "nama";
+      agentSay("Lokasi di " + o.lokasi + ", dicatat. Terakhir, atas nama siapa penawaran ini, Kak?",
+        ["Pakai data contoh","Batal"]);
+      return true;
+    }
+    if (chatState.stage === "nama"){
+      if (/data contoh/.test(t)){
+        o.nama = "Bapak Contoh"; o.wa = "0812-0000-0000 (contoh)";
+        finishOffer();
+        return true;
+      }
+      o.nama = raw.trim();
+      chatState.stage = "wa";
+      agentSay("Terima kasih, Kak " + o.nama + ". Nomor WhatsApp yang bisa owner hubungi untuk konfirmasi jadwal jemput?");
+      return true;
+    }
+    if (chatState.stage === "wa"){
+      o.wa = raw.trim();
+      finishOffer();
+      return true;
+    }
+    return false;
+  }
+  function handleFaq(raw, t){
+    var key = detectCommodity(t);
+    if (/harga|berapa|per kg|per kilo/.test(t) && key){
+      agentSay(PRICE_RANGES[key] + PRICE_NOTE + "\n\nMau sekalian saya bantu buatkan penawarannya, Kak?",
+        ["Mau jual barang","Harga tembaga berapa?","Harga kardus berapa?","Bisa jemput ke mana?"]);
+      return;
+    }
+    if (/jemput|lokasi|area|wilayah|daerah|antar|ambil/.test(t)){
+      agentSay("Kami melayani penjemputan di Sukabumi dan sekitarnya, Kak, memakai armada sendiri dari pick-up sampai truk fuso — jadi Kakak tidak perlu antar barangnya. Barang ditimbang langsung di lokasi Kakak.\n\nMau jual barang apa, Kak?",
+        ["Mau jual barang","Harga besi berapa?","Minimal berapa kg?"]);
+      return;
+    }
+    if (/minimal|minim|paling sedikit|sedikit/.test(t)){
+      agentSay("Untuk penjemputan, enaknya mulai sekitar 100 kg supaya ongkos armadanya masuk, Kak. Di bawah itu tetap bisa dibicarakan — apalagi kalau barangnya tembaga/kuningan yang nilainya tinggi, atau sekalian satu rute dengan penjemputan lain.",
+        ["Mau jual barang","Harga tembaga berapa?","Cara pembayaran?"]);
+      return;
+    }
+    if (/bayar|pembayaran|kontan|transfer|cash|tunai/.test(t)){
+      agentSay("Pembayaran kontan atau transfer, Kak, diselesaikan langsung setelah barang selesai ditimbang dan dimuat — tidak ditunda. Harga final mengikuti hasil timbang dan kondisi barang di lokasi.",
+        ["Mau jual barang","Harga besi berapa?","Jam layanan?"]);
+      return;
+    }
+    if (/jam|buka|layanan|hari apa/.test(t)){
+      agentSay("Chat ini saya layani kapan saja, Kak. Penjemputan dijadwalkan mengikuti rute armada — biasanya owner konfirmasi jadwalnya lewat WhatsApp setelah penawaran masuk. Mau saya bantu buatkan penawarannya sekarang?",
+        ["Mau jual barang","Bisa jemput ke mana?"]);
+      return;
+    }
+    if (/timbang|timbangan|jujur/.test(t)){
+      agentSay("Penimbangan dilakukan di lokasi Kakak memakai timbangan kami, dan Kakak bisa menyaksikan langsung. Berat hasil timbang itulah yang jadi dasar harga final.",
+        ["Mau jual barang","Cara pembayaran?"]);
+      return;
+    }
+    if (/jual|tawar|penawaran|punya barang|ada barang/.test(t)){
+      startOffer();
+      return;
+    }
+    if (/halo|hai|hei|selamat|assalamu|permisi/.test(t)){
+      agentSay("Halo, Kak. Saya agent Gudang Rongsok Sukabumi. Mau jual barang bekas, atau mau tanya harga dulu?");
+      return;
+    }
+    if (/terima kasih|makasih|selesai/.test(t)){
+      agentSay("Sama-sama, Kak. Kalau nanti ada barang bekas lagi — besi, tembaga, kardus, elektronik — chat saja ke sini, saya bantu.");
+      return;
+    }
+    agentSay("Siap, Kak. Saya bisa bantu soal harga barang bekas, area penjemputan, cara pembayaran, atau langsung buatkan penawaran jual. Mau yang mana?",
+      defaultQuick());
+  }
+  function userSay(raw){
+    var text = (raw || "").trim();
+    if (!text || chatBusy) return;
+    addMsg(text, "user");
+    setQuick([]);
+    var t = text.toLowerCase();
+    if (chatState.stage !== "idle" && chatState.stage !== "done"){
+      if (handleOfferInput(text, t)) return;
+    }
+    if (/jual barang lain/.test(t)){ startOffer(); return; }
+    handleFaq(text, t);
+  }
+  function resetChat(){
+    chatState = { stage:"idle", offer:{} };
+    chatBusy = false;
+    $("chat-body").innerHTML = "";
+    $("owner-notif").hidden = true;
+    $("owner-notif-empty").hidden = false;
+    $("sent-status").classList.remove("show");
+    agentSay("Halo, Kak. Saya agent Gudang Rongsok Sukabumi — kami membeli barang bekas industri, kantor, dan rumah tangga, dijemput armada sendiri dan ditimbang transparan di lokasi.\n\nMau jual barang apa, atau mau tanya harga dulu?");
+  }
+  $("chat-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var v = $("chat-input").value;
+    $("chat-input").value = "";
+    userSay(v);
+  });
+  $("btn-chat-reset").addEventListener("click", resetChat);
+
   /* ================= Awal ================= */
   renderStock();
   renderProposal();
   renderSchedule();
   renderSales(-1);
+  resetChat();
 })();
 </script>
 </body>
