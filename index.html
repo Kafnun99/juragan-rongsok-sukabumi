@@ -75,7 +75,7 @@
                     Kami membeli segala jenis barang bekas, sisa produksi industri, besi tua, mesin rusak, hingga inventaris kantor lama dengan harga transparan dan layanan <strong>jemput angkut armada sendiri</strong>.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4">
-                    <a href="https://wa.me/6285353664560?text=Halo,%20saya%20ingin%20jadwalkan%20pengangkutan%20barang%20bekas%20di%20Sukabumi." target="_blank" class="bg-ecoGreen-600 hover:bg-ecoGreen-700 text-white font-semibold px-6 py-3.5 rounded-xl text-center shadow-lg transition flex items-center justify-center gap-2">
+                    <a href="https://wa.me/6285723222710?text=Halo,%20saya%20ingin%20jadwalkan%20pengangkutan%20barang%20bekas%20di%20Sukabumi." target="_blank" class="bg-ecoGreen-600 hover:bg-ecoGreen-700 text-white font-semibold px-6 py-3.5 rounded-xl text-center shadow-lg transition flex items-center justify-center gap-2">
                         <i class="fa-brands fa-whatsapp text-lg"></i> Hubungi WhatsApp Sekarang
                     </a>
                     <a href="#estimasi" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white font-semibold px-6 py-3.5 rounded-xl text-center transition">
@@ -370,7 +370,7 @@
             <div>
                 <h4 class="font-bold text-white mb-4">Kontak Cepat Leads</h4>
                 <p class="text-xs mb-3">Butuh bongkar gudang atau pabrik segera? Hubungi nomor operasional kami:</p>
-                <a href="https://wa.me/6285353664560" target="_blank" class="inline-flex items-center gap-2 bg-ecoGreen-600 hover:bg-ecoGreen-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition">
+                <a href="https://wa.me/6285723222710" target="_blank" class="inline-flex items-center gap-2 bg-ecoGreen-600 hover:bg-ecoGreen-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition">
                     <i class="fa-brands fa-whatsapp text-sm"></i> Hubungi kami via WhatsApp
                 </a>
             </div>
@@ -429,7 +429,7 @@
 
         // 3. Script Kirim Leads Terpadu (Database Google Sheets & WhatsApp)
         const scriptURL = 'https://script.google.com/macros/s/AKfycbw_akOtN-kNt12-4Bf9wtzvTahqDeo5L8IssZIK9DbcI4hFmM25f2Q311uCsSxmdOLFaA/exec';
-        const noWhatsApp = "6285353664560";
+        const noWhatsApp = "6285723222710";
 
         // Submit form ditangani AI Agent (gragent) di bawah: diolah dulu, WA owner hanya untuk persetujuan.
     </script>
@@ -796,7 +796,7 @@ window.grmasukSimpanPenawaran=function(p){
       if(window.grmasukSimpanPenawaran)window.grmasukSimpanPenawaran({sumber:"chat",komoditas:LABELS[state.jenis],nama:state.nama,wa:state.wa,deskripsi:"Lokasi jemput: "+state.lokasi,lokasi:state.lokasi,berat:"±"+fmtKg(state.beratKg),armada:armada(state.beratKg),usulanJadwal:usulanJadwalChat()});
     }
     var ringkasan="PERMINTAAN PERSETUJUAN PENAWARAN (diolah AI Agent)\n\nHalo, saya ingin mengajukan penawaran penarikan barang bekas:\n\nJenis barang: "+LABELS[state.jenis]+"\nPerkiraan berat: ±"+fmtKg(state.beratKg)+"\nLokasi jemput: "+state.lokasi+"\nEstimasi armada: "+armada(state.beratKg)+"\nNama: "+state.nama+"\nWhatsApp: "+state.wa+"\n\nStatus: menunggu persetujuan owner.\nOwner cukup balas: SETUJU / UBAH JADWAL / TOLAK. Terima kasih.";
-    $("grchat-wa-btn").href="https://wa.me/6285353664560?text="+encodeURIComponent(ringkasan);
+    $("grchat-wa-btn").href="https://wa.me/6285723222710?text="+encodeURIComponent(ringkasan);
     agentSay("✅ Ringkasan penawaran siap!\n\nJenis barang: "+LABELS[state.jenis]+"\nPerkiraan berat: ±"+fmtKg(state.beratKg)+"\nLokasi jemput: "+state.lokasi+"\nArmada: "+armada(state.beratKg)+"\nNama: "+state.nama+"\nWhatsApp: "+state.wa+"\n\nSatu langkah terakhir, Kak: klik tombol hijau \"Kirim ke WhatsApp Owner untuk Persetujuan\" di bawah, lalu tekan kirim di WhatsApp. Penawaran Kakak sudah saya olah, tinggal menunggu persetujuan owner — setelah disetujui, owner menghubungi Kakak untuk jadwal jemput. Barang ditimbang transparan di lokasi, pembayaran kontan/transfer setelah barang selesai dimuat.\n\nTerima kasih, Kak! 🙏");
     setQuick([]);
     actions.classList.add("grchat-show");
