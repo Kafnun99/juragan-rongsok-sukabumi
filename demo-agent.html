@@ -456,6 +456,31 @@
   .cta-box p{color:#c3cec4;margin:12px auto 0;max-width:58ch}
   .cta-box .btn{margin-top:20px;font-size:1.02rem;padding:15px 30px}
   footer{padding:24px 0 40px;text-align:center;color:var(--muted);font-size:.88rem}
+
+  /* ---------- Penawaran masuk dari halaman utama ---------- */
+  .grmasuk-panel{margin-top:20px;border:1.5px solid var(--green-2);border-radius:14px;padding:18px;background:var(--surface-2)}
+  .grmasuk-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .grmasuk-head h3{font-size:1.08rem}
+  .grmasuk-count{background:var(--amber);color:#241a00;font-weight:850;font-size:.82rem;padding:3px 10px;border-radius:999px}
+  .grmasuk-note{color:var(--muted);font-size:.86rem;margin-top:8px}
+  .grmasuk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;margin-top:16px}
+  .grmasuk-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .grmasuk-card-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .grmasuk-source{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--green-soft);color:var(--green-2);padding:3px 9px;border-radius:999px}
+  .grmasuk-time{color:var(--muted);font-size:.82rem}
+  .grmasuk-row{display:flex;gap:10px;font-size:.92rem;padding:5px 0;border-top:1px solid var(--line)}
+  .grmasuk-row:first-of-type{border-top:0}
+  .grmasuk-key{flex:0 0 118px;color:var(--muted);font-weight:650}
+  .grmasuk-status{font-weight:850}
+  .grmasuk-status-menunggu{color:var(--amber-dark)}
+  .grmasuk-status-disetujui{color:var(--green-2)}
+  .grmasuk-status-ditolak{color:var(--red)}
+  .grmasuk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .grmasuk-actions .btn{flex:1 1 auto}
+  .grmasuk-wa{flex:1 1 100%;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+  .grmasuk-empty{margin-top:16px;border:1.5px dashed var(--line);border-radius:14px;padding:20px;text-align:center;color:var(--muted);background:var(--surface)}
+  .grmasuk-manual-title{margin-top:26px;font-size:1.08rem}
+  @media (max-width:560px){.grmasuk-key{flex-basis:96px}.grmasuk-panel{padding:14px}}
 </style>
 </head>
 <body>
@@ -555,9 +580,26 @@
       </div>
     </div>
 
+
+    <div class="grmasuk-panel" id="grmasuk-panel">
+      <div class="grmasuk-head">
+        <h3>📥 Penawaran Masuk dari Halaman Utama</h3>
+        <span style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="grmasuk-count" id="grmasuk-count">0 penawaran</span>
+          <button type="button" class="btn btn-ghost" id="grmasuk-reload">Muat ulang penawaran</button>
+        </span>
+      </div>
+      <p class="grmasuk-note">Penawaran yang pengunjung kirim lewat form atau chat di halaman utama, setelah diolah AI Agent, muncul di sini menunggu persetujuan owner. Catatan: data demo ini tersimpan di browser ini (browser yang sama dengan halaman utama); dashboard sungguhan memakai database agar bisa dibuka dari mana saja.</p>
+      <div class="grmasuk-list" id="grmasuk-list"></div>
+      <div class="grmasuk-empty" id="grmasuk-empty" hidden>Belum ada penawaran masuk.<br>Coba isi form penawaran atau chat AI Agent di <b>halaman utama</b>, selesaikan sampai ringkasannya siap, lalu kembali ke sini (browser yang sama) dan klik <b>Muat ulang penawaran</b>.</div>
+    </div>
+
+    <h3 class="grmasuk-manual-title">Simulasi manual</h3>
+    <p class="grmasuk-note">Formulir contoh di bawah ini hanya untuk peragaan cara agent mengolah penawaran. Penawaran asli dari pengunjung tampil di panel di atas.</p>
+
     <div class="cols">
       <form class="panel" id="form-penawaran" novalidate>
-        <h3>Formulir penawaran (contoh)</h3>
+        <h3>Simulasi manual — formulir penawaran (contoh)</h3>
         <label class="field">
           <span>Nama / perusahaan penjual</span>
           <input type="text" id="input-nama" value="PT Contoh Mandiri" autocomplete="off">
@@ -582,7 +624,7 @@
 
       <div class="panel" aria-live="polite">
         <h3>Yang agent kerjakan</h3>
-        <p class="agent-empty" id="agent-empty">Belum ada penawaran masuk. Isi formulir di samping, lalu klik <b>Kirim Penawaran</b>.</p>
+        <p class="agent-empty" id="agent-empty">Belum ada simulasi manual. Isi formulir di samping, lalu klik <b>Kirim Penawaran</b>.</p>
         <ol class="steps" id="steps-list" hidden>
           <li id="step-baca">
             <span class="step-icon" data-icon>1</span>
@@ -1471,6 +1513,94 @@
   renderSchedule();
   renderSales(-1);
   resetChat();
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var KEY="gr_penawaran_masuk";
+  var listEl=document.getElementById("grmasuk-list");
+  var emptyEl=document.getElementById("grmasuk-empty");
+  var countEl=document.getElementById("grmasuk-count");
+  if(!listEl) return;
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function load(){
+    try{ var a=JSON.parse(window.localStorage.getItem(KEY)||"[]"); return Array.isArray(a)?a:[]; }
+    catch(e){ return []; }
+  }
+  function save(arr){ try{ window.localStorage.setItem(KEY,JSON.stringify(arr)); }catch(e){} }
+  function fmtWaktu(iso){
+    var d=new Date(iso);
+    if(isNaN(d.getTime())) return "-";
+    return d.toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" WIB";
+  }
+  function waNumber(raw){
+    var d=String(raw||"").replace(/\D/g,"");
+    if(d.indexOf("0")===0) d="62"+d.slice(1);
+    return /^628\d{7,13}$/.test(d)?d:null;
+  }
+  function statusClass(st){
+    if(st==="disetujui") return "grmasuk-status-disetujui";
+    if(st==="ditolak") return "grmasuk-status-ditolak";
+    return "grmasuk-status-menunggu";
+  }
+  function waHref(p){
+    var num=waNumber(p.wa);
+    if(!num) return null;
+    var msg;
+    if(p.status==="disetujui"){
+      msg="Halo "+p.nama+", penawaran "+p.komoditas+" Anda sudah disetujui owner Gudang Rongsok Sukabumi.\nUsulan jadwal jemput: "+(p.usulanJadwal||"menyusul")+"\nArmada: "+p.armada+"\nBarang ditimbang transparan di lokasi, pembayaran kontan/transfer setelah selesai dimuat. Terima kasih.";
+    }else if(p.status==="ditolak"){
+      msg="Halo "+p.nama+", terima kasih atas penawaran "+p.komoditas+" Anda ke Gudang Rongsok Sukabumi. Mohon maaf, untuk saat ini penawaran tersebut belum bisa kami terima. Silakan hubungi kami lagi lain waktu. Terima kasih.";
+    }else{
+      msg="Halo "+p.nama+", penawaran "+p.komoditas+" Anda sudah kami terima dan sedang menunggu persetujuan owner Gudang Rongsok Sukabumi. Kami kabari lagi setelah ada keputusan. Terima kasih.";
+    }
+    return "https://wa.me/"+num+"?text="+encodeURIComponent(msg);
+  }
+  function row(k,v){ return v?'<div class="grmasuk-row"><span class="grmasuk-key">'+esc(k)+'</span><span>'+esc(v)+'</span></div>':""; }
+  function render(){
+    var arr=load();
+    countEl.textContent=arr.length+" penawaran";
+    emptyEl.hidden=arr.length>0;
+    listEl.innerHTML=arr.map(function(p){
+      var href=waHref(p);
+      var waBtn=href
+        ? '<a class="btn btn-primary grmasuk-wa" href="'+esc(href)+'" target="_blank" rel="noopener">Kirim balasan WA ke pengunjung</a>'
+        : '<span class="grmasuk-note">Nomor WA pengunjung belum terbaca, balasan WA tidak tersedia.</span>';
+      return '<article class="grmasuk-card" data-grmasuk-id="'+esc(p.id)+'">'
+        +'<div class="grmasuk-card-top"><span class="grmasuk-source">'+(p.sumber==="chat"?"💬 Dari chat":"📝 Dari form")+'</span><span class="grmasuk-time">'+esc(fmtWaktu(p.waktu))+'</span></div>'
+        +row("Komoditas",p.komoditas)
+        +row("Nama",p.nama)
+        +row("WhatsApp",p.wa)
+        +row("Deskripsi / lokasi",p.deskripsi||p.lokasi)
+        +row("Estimasi berat",p.berat)
+        +row("Armada",p.armada)
+        +row("Usulan jadwal",p.usulanJadwal)
+        +'<div class="grmasuk-row"><span class="grmasuk-key">Status</span><span class="grmasuk-status '+statusClass(p.status)+'">'+esc(p.status||"menunggu persetujuan")+'</span></div>'
+        +'<div class="grmasuk-actions">'
+        +'<button type="button" class="btn btn-amber" data-grmasuk-action="setujui" '+(p.status==="disetujui"?"disabled":"")+'>Setujui</button>'
+        +'<button type="button" class="btn btn-ghost" data-grmasuk-action="tolak" '+(p.status==="ditolak"?"disabled":"")+'>Tolak</button>'
+        +waBtn
+        +'</div></article>';
+    }).join("");
+  }
+  listEl.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest("[data-grmasuk-action]"):null;
+    if(!btn) return;
+    var card=btn.closest("[data-grmasuk-id]");
+    if(!card) return;
+    var id=card.getAttribute("data-grmasuk-id");
+    var arr=load();
+    arr.forEach(function(p){
+      if(p.id===id) p.status=btn.getAttribute("data-grmasuk-action")==="setujui"?"disetujui":"ditolak";
+    });
+    save(arr);
+    render();
+  });
+  document.getElementById("grmasuk-reload").addEventListener("click",render);
+  window.addEventListener("storage",function(e){ if(e.key===KEY) render(); });
+  render();
 })();
 </script>
 </body>

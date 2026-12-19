@@ -250,7 +250,7 @@
                 <div class="text-center mb-8">
                     <span class="text-ecoGreen-600 font-semibold text-xs tracking-wider uppercase">Layanan Terpadu</span>
                     <h2 class="text-2xl font-bold mt-1">Formulir Cepat & Simulasi Penjemputan Barang</h2>
-                    <p class="text-xs text-gray-400 mt-2">Isi detail penawaran di bawah ini, sistem akan otomatis menghitung armada dan mengirim data ke database serta WhatsApp.</p>
+                    <p class="text-xs text-gray-400 mt-2">Isi detail penawaran di bawah ini. Penawaran Anda diolah dulu oleh AI Agent — memeriksa data, memperkirakan armada, dan menyusun ringkasan — lalu dikirim ke WhatsApp owner untuk persetujuan.</p>
                 </div>
 
                 <form id="leadsForm" class="space-y-5">
@@ -297,7 +297,7 @@
                     </div>
 
                     <button type="submit" class="w-full bg-ecoGreen-600 hover:bg-ecoGreen-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg text-sm flex items-center justify-center gap-2">
-                        <i class="fa-brands fa-whatsapp text-lg"></i> Pesan Truk Pengangkut & Kirim ke WhatsApp
+                        <i class="fa-brands fa-whatsapp text-lg"></i> Kirim Penawaran — Diolah AI Agent
                     </button>
                 </form>
             </div>
@@ -431,37 +431,7 @@
         const scriptURL = 'https://script.google.com/macros/s/AKfycbw_akOtN-kNt12-4Bf9wtzvTahqDeo5L8IssZIK9DbcI4hFmM25f2Q311uCsSxmdOLFaA/exec';
         const noWhatsApp = "6285353664560";
 
-        document.getElementById('leadsForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const komoditas = simKomoditas.value;
-            const nama = document.getElementById('nama').value;
-            const telepon = document.getElementById('telepon').value;
-            const deskripsi = document.getElementById('deskripsi').value;
-            const berat = simBerat.value;
-            const armada = hasilArmada.textContent;
-
-            // Kirim ke Google Sheets di background
-            fetch(scriptURL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    nama: nama, 
-                    telepon: telepon, 
-                    kategori: komoditas, 
-                    deskripsi: `Detail: ${deskripsi} | Berat: ${berat} | Armada: ${armada}` 
-                })
-            }).catch(error => console.error('Error G-Sheet:', error));
-
-            // Format pesan WhatsApp
-            const pesan = `Halo Gudang Rongsok Sukabumi,%0A%0ASaya ingin mengajukan penawaran penarikan barang bekas:%0A- Komoditas: ${komoditas}%0A- Nama/Perusahaan: ${nama}%0A- WhatsApp: ${telepon}%0A- Deskripsi Barang: ${deskripsi}%0A- Estimasi Berat: ${berat}%0A- Estimasi Armada: ${armada}%0A%0AMohon info jadwal survey/penjemputan. Terima kasih.`;
-            
-            // Buka WhatsApp
-            setTimeout(() => {
-                window.open(`https://wa.me/${noWhatsApp}?text=${pesan}`, '_blank');
-            }, 500);
-        });
+        // Submit form ditangani AI Agent (gragent) di bawah: diolah dulu, WA owner hanya untuk persetujuan.
     </script>
     <div style="text-align:center;padding:32px 16px;">
   <a href="demo-agent.html" style="display:inline-block;background:#FF6B4A;color:#fff;font-weight:bold;padding:14px 28px;border-radius:999px;text-decoration:none;font-size:16px;">🤖 Coba Simulasi AI Juragan Rongsok</a>
@@ -470,7 +440,208 @@
 <!-- ============================================================
   AI Agent Pengunjung — Gudang Rongsok Sukabumi (SIMULASI)
   Cara pasang: tempel SELURUH isi file ini di index.html
-  tepat sebelum </body>. Hapus tombol melayang lama yang
+  tepat sebelum 
+<!-- AI Agent mengolah form penawaran: olah dulu, notif WA owner untuk persetujuan -->
+<script>
+/* ===== grmasuk: simpan penawaran ke localStorage agar tampil di demo owner (domain sama) ===== */
+window.grmasukSimpanPenawaran=function(p){
+  try{
+    var key="gr_penawaran_masuk";
+    var arr=[];
+    try{ arr=JSON.parse(window.localStorage.getItem(key)||"[]"); }catch(e){ arr=[]; }
+    if(!Array.isArray(arr)) arr=[];
+    p.id="gr-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+    p.waktu=new Date().toISOString();
+    p.status="menunggu persetujuan";
+    arr.unshift(p);
+    if(arr.length>50) arr=arr.slice(0,50);
+    window.localStorage.setItem(key,JSON.stringify(arr));
+  }catch(e){ /* localStorage tidak tersedia: alur WA & Sheets tetap jalan */ }
+};
+</script>
+<style>
+.gragent-backdrop{position:fixed;inset:0;z-index:100000;background:rgba(10,18,12,.55);display:none;align-items:center;justify-content:center;padding:14px}
+.gragent-backdrop.gragent-open{display:flex}
+.gragent-modal{background:#fffdf7;color:#1c1917;width:min(520px,100%);max-height:92dvh;overflow-y:auto;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-sizing:border-box}
+.gragent-modal *{box-sizing:border-box}
+.gragent-head{background:#14532d;color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px;border-radius:18px 18px 0 0}
+.gragent-avatar{width:40px;height:40px;border-radius:50%;background:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+.gragent-title{font-weight:800;font-size:16px;line-height:1.25}
+.gragent-sub{font-size:12.5px;opacity:.92}
+.gragent-close{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:6px}
+.gragent-body{padding:18px}
+.gragent-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.gragent-step{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#8a8175}
+.gragent-dot{width:22px;height:22px;border-radius:50%;border:2px solid #d6cbb8;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:12px;background:#fff}
+.gragent-step.gragent-active{color:#1c1917;font-weight:600}
+.gragent-step.gragent-active .gragent-dot{border-color:#f59e0b;animation:gragentpulse 1s infinite}
+.gragent-step.gragent-done{color:#14532d}
+.gragent-step.gragent-done .gragent-dot{background:#14532d;border-color:#14532d;color:#fff}
+.gragent-step.gragent-fail{color:#b91c1c;font-weight:600}
+.gragent-step.gragent-fail .gragent-dot{background:#b91c1c;border-color:#b91c1c;color:#fff}
+@keyframes gragentpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.gragent-error{display:none;margin-top:14px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.gragent-error.gragent-show{display:block}
+.gragent-summary{display:none;margin-top:16px;border:1.5px solid #14532d;border-radius:14px;overflow:hidden}
+.gragent-summary.gragent-show{display:block}
+.gragent-summary-head{background:#14532d;color:#fff;font-weight:800;font-size:14px;padding:11px 14px}
+.gragent-row{display:flex;gap:10px;padding:9px 14px;font-size:13.5px;line-height:1.45;border-top:1px solid #eee5d5}
+.gragent-row:first-of-type{border-top:0}
+.gragent-key{flex:0 0 128px;color:#6b6257;font-weight:600}
+.gragent-status{color:#b45309;font-weight:800}
+.gragent-actions{display:none;flex-direction:column;gap:9px;margin-top:16px}
+.gragent-actions.gragent-show{display:flex}
+.gragent-wa{display:block;text-align:center;background:#25d366;color:#06351a;font-weight:800;font-size:15px;padding:14px;border-radius:999px;text-decoration:none}
+.gragent-edit{background:#fff;border:1.5px solid #14532d;color:#14532d;font:700 14px system-ui,sans-serif;padding:12px;border-radius:999px;cursor:pointer}
+.gragent-note{font-size:12px;color:#6b6257;text-align:center;line-height:1.5;margin-top:10px}
+@media(max-width:480px){.gragent-key{flex-basis:104px}.gragent-body{padding:14px}}
+</style>
+<div class="gragent-backdrop" id="gragent-backdrop">
+  <section class="gragent-modal" role="dialog" aria-modal="true" aria-label="AI Agent mengolah penawaran">
+    <div class="gragent-head">
+      <div class="gragent-avatar" aria-hidden="true">🤖</div>
+      <div>
+        <div class="gragent-title">AI Agent Sedang Mengolah Penawaran</div>
+        <div class="gragent-sub">Setelah rapi, ringkasannya dikirim ke owner untuk persetujuan</div>
+      </div>
+      <button type="button" class="gragent-close" id="gragent-close" aria-label="Tutup">×</button>
+    </div>
+    <div class="gragent-body">
+      <ol class="gragent-steps" id="gragent-steps">
+        <li class="gragent-step" data-step="0"><span class="gragent-dot">1</span><span>Membaca penawaran Anda…</span></li>
+        <li class="gragent-step" data-step="1"><span class="gragent-dot">2</span><span>Memeriksa kelengkapan data (nama, WhatsApp, deskripsi)…</span></li>
+        <li class="gragent-step" data-step="2"><span class="gragent-dot">3</span><span>Mengklasifikasi komoditas &amp; skala berat…</span></li>
+        <li class="gragent-step" data-step="3"><span class="gragent-dot">4</span><span>Memperkirakan armada penjemputan…</span></li>
+        <li class="gragent-step" data-step="4"><span class="gragent-dot">5</span><span>Menyusun usulan jadwal jemput &amp; ringkasan untuk owner…</span></li>
+      </ol>
+      <div class="gragent-error" id="gragent-error" role="alert"></div>
+      <div class="gragent-summary" id="gragent-summary">
+        <div class="gragent-summary-head">✅ Ringkasan Hasil Olahan AI Agent</div>
+        <div id="gragent-summary-rows"></div>
+      </div>
+      <div class="gragent-actions" id="gragent-actions">
+        <a class="gragent-wa" id="gragent-wa-btn" href="#" target="_blank" rel="noopener">Kirim ke WhatsApp Owner untuk Persetujuan</a>
+        <button type="button" class="gragent-edit" id="gragent-edit-btn">Ubah Data</button>
+        <div class="gragent-note">Owner cukup membalas SETUJU / UBAH JADWAL / TOLAK. Setelah disetujui, owner menghubungi Anda untuk jadwal jemput.</div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  "use strict";
+  var form=document.getElementById("leadsForm");
+  if(!form) return;
+  var backdrop=document.getElementById("gragent-backdrop");
+  var steps=Array.prototype.slice.call(document.querySelectorAll(".gragent-step"));
+  var errBox=document.getElementById("gragent-error");
+  var summary=document.getElementById("gragent-summary");
+  var rows=document.getElementById("gragent-summary-rows");
+  var actions=document.getElementById("gragent-actions");
+  var waBtn=document.getElementById("gragent-wa-btn");
+  var timers=[], sentSignature="";
+  function $(id){return document.getElementById(id);}
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function setStep(i,cls){steps[i].className="gragent-step"+(cls?" "+cls:"");steps[i].querySelector(".gragent-dot").textContent=cls==="gragent-done"?"✓":cls==="gragent-fail"?"!":String(i+1);}
+  function resetModal(){clearTimers();steps.forEach(function(_,i){setStep(i,"");});errBox.className="gragent-error";errBox.textContent="";summary.className="gragent-summary";actions.className="gragent-actions";rows.innerHTML="";}
+  function closeModal(){clearTimers();backdrop.className="gragent-backdrop";}
+  $("gragent-close").addEventListener("click",closeModal);
+  backdrop.addEventListener("click",function(e){if(e.target===backdrop)closeModal();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+  function validWA(raw){
+    var d=String(raw).replace(/[^\d+]/g,"");
+    if(d.indexOf("+62")===0)d="0"+d.slice(3);else if(d.indexOf("62")===0)d="0"+d.slice(2);
+    return /^08\d{8,12}$/.test(d)?d:null;
+  }
+  function armadaFor(idx){
+    return ["Mobil Pick-Up (Kecil / Rumah Tangga)","Mobil Pick-Up / Box Kecil","Truk Engkel / CDE (Sedang)","Truk Double / Fuso (Besar - Industri)"][idx]||"Mobil Pick-Up / Engkel Ringan";
+  }
+  function usulanJadwal(){
+    var d=new Date();d.setDate(d.getDate()+1);
+    while(d.getDay()===0)d.setDate(d.getDate()+1);
+    var hari=d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    return hari+", pukul 09.00–11.00 WIB (usulan, menyesuaikan persetujuan owner)";
+  }
+  function fail(stepIdx,msg,focusId){
+    setStep(stepIdx,"gragent-fail");
+    errBox.innerHTML=esc(msg)+'<div style="margin-top:10px"><button type="button" id="gragent-fix-btn" style="background:#14532d;color:#fff;border:0;font:700 13px system-ui,sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer">Perbaiki Data</button></div>';
+    errBox.className="gragent-error gragent-show";
+    $("gragent-fix-btn").addEventListener("click",function(){closeModal();var el=$(focusId);if(el){el.focus();el.scrollIntoView({behavior:"smooth",block:"center"});}});
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var data={
+      komoditas:$("simKomoditas").value,
+      nama:$("nama").value.trim(),
+      teleponRaw:$("telepon").value.trim(),
+      deskripsi:$("deskripsi").value.trim(),
+      berat:$("simBerat").value,
+      beratIdx:$("simBerat").selectedIndex
+    };
+    data.armada=armadaFor(data.beratIdx);
+    data.jadwal=usulanJadwal();
+    resetModal();
+    backdrop.className="gragent-backdrop gragent-open";
+    setStep(0,"gragent-active");
+    later(function(){
+      setStep(0,"gragent-done");setStep(1,"gragent-active");
+      later(function(){
+        var wa=validWA(data.teleponRaw);
+        if(data.nama.length<3)return fail(1,"Nama / perusahaan belum lengkap. Mohon isi nama Anda atau nama perusahaan.","nama");
+        if(!wa)return fail(1,"Nomor WhatsApp sepertinya belum valid. Gunakan format Indonesia, contoh 0812xxxxxxxx.","telepon");
+        if(data.deskripsi.length<10)return fail(1,"Deskripsi barang masih terlalu singkat. Ceritakan jenis dan kondisi barangnya sedikit lagi ya.","deskripsi");
+        data.telepon=wa;
+        setStep(1,"gragent-done");setStep(2,"gragent-active");
+        later(function(){
+          setStep(2,"gragent-done");setStep(3,"gragent-active");
+          later(function(){
+            setStep(3,"gragent-done");setStep(4,"gragent-active");
+            later(function(){
+              setStep(4,"gragent-done");
+              finish(data);
+            },650);
+          },650);
+        },650);
+      },650);
+    },650);
+  });
+  function finish(data){
+    var pairs=[["Komoditas",data.komoditas],["Nama / Perusahaan",data.nama],["WhatsApp",data.telepon],["Deskripsi Barang",data.deskripsi],["Estimasi Berat",data.berat],["Armada Rekomendasi",data.armada],["Usulan Jadwal Jemput",data.jadwal],["Status","Menunggu persetujuan owner"]];
+    rows.innerHTML=pairs.map(function(p){
+      var v=p[0]==="Status"?'<span class="gragent-status">'+esc(p[1])+"</span>":esc(p[1]);
+      return '<div class="gragent-row"><span class="gragent-key">'+esc(p[0])+"</span><span>"+v+"</span></div>";
+    }).join("");
+    summary.className="gragent-summary gragent-show";
+    var pesan="PERMINTAAN PERSETUJUAN PENAWARAN (diolah AI Agent)\n\n"+
+      "Halo, saya ingin mengajukan penawaran penarikan barang bekas:\n"+
+      "- Komoditas: "+data.komoditas+"\n"+
+      "- Nama/Perusahaan: "+data.nama+"\n"+
+      "- WhatsApp: "+data.telepon+"\n"+
+      "- Deskripsi Barang: "+data.deskripsi+"\n"+
+      "- Estimasi Berat: "+data.berat+"\n"+
+      "- Armada Rekomendasi: "+data.armada+"\n"+
+      "- Usulan Jadwal Jemput: "+data.jadwal+"\n"+
+      "- Status: Menunggu persetujuan owner\n\n"+
+      "Owner cukup balas: SETUJU / UBAH JADWAL / TOLAK.\nTerima kasih.";
+    waBtn.href="https://wa.me/"+noWhatsApp+"?text="+encodeURIComponent(pesan);
+    actions.className="gragent-actions gragent-show";
+    var sig=JSON.stringify(data);
+    if(sig!==sentSignature){
+      sentSignature=sig;
+      if(window.grmasukSimpanPenawaran)window.grmasukSimpanPenawaran({sumber:"form",komoditas:data.komoditas,nama:data.nama,wa:data.telepon,deskripsi:data.deskripsi,berat:data.berat,armada:data.armada,usulanJadwal:data.jadwal});
+      fetch(scriptURL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({nama:data.nama,telepon:data.telepon,kategori:data.komoditas,
+          deskripsi:"Detail: "+data.deskripsi+" | Berat: "+data.berat+" | Armada: "+data.armada+" | Usulan Jadwal: "+data.jadwal+" | Status: Menunggu persetujuan owner (diolah AI Agent)"})
+      }).catch(function(err){console.error("Error G-Sheet:",err);});
+    }
+  }
+  $("gragent-edit-btn").addEventListener("click",function(){closeModal();$("nama").focus();});
+})();
+</script>
+
+</body>. Hapus tombol melayang lama yang
   mengarah ke demo-agent.html#pengunjung bila ada.
   ============================================================ -->
 <style>
@@ -524,9 +695,9 @@
   <div class="grchat-body" id="grchat-body"></div>
   <div class="grchat-quick" id="grchat-quick"></div>
   <div class="grchat-actions" id="grchat-actions">
-    <a class="grchat-wa" id="grchat-wa-btn" href="#" onclick="return false;">Lanjut ke WhatsApp Owner</a>
+    <a class="grchat-wa" id="grchat-wa-btn" href="#" target="_blank" rel="noopener">Kirim ke WhatsApp Owner untuk Persetujuan</a>
     <button type="button" class="grchat-restart" id="grchat-restart-btn">Mulai ulang chat</button>
-    <div class="grchat-note">Ini simulasi AI Agent. Di sistem sungguhan, tombol WhatsApp tersambung ke nomor owner dan ringkasan penawaran terkirim otomatis.</div>
+    <div class="grchat-note">Klik tombol hijau untuk meneruskan ringkasan penawaran ini ke WhatsApp owner. Harga di chat adalah kisaran contoh; harga final setelah timbang di lokasi.</div>
   </div>
   <form class="grchat-form" id="grchat-form">
     <input class="grchat-input" id="grchat-input" type="text" placeholder="Ketik pesan…" autocomplete="off">
@@ -613,9 +784,20 @@
     agentSay("Terakhir, nama dan nomor WhatsApp Kakak berapa? Biar owner bisa hubungi untuk jadwal jemput.\n\nContoh: Budi, 0812xxxxxxx");
     setQuick(["Pakai data contoh"]);
   }
+  function usulanJadwalChat(){
+    var d=new Date();d.setDate(d.getDate()+1);
+    while(d.getDay()===0)d.setDate(d.getDate()+1);
+    return d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", pukul 09.00–11.00 WIB (usulan, menyesuaikan persetujuan owner)";
+  }
   function finishOffer(){
     state.step="done";
-    agentSay("✅ Penawaran terkirim ke owner!\n\nJenis barang: "+LABELS[state.jenis]+"\nPerkiraan berat: ±"+fmtKg(state.beratKg)+"\nLokasi jemput: "+state.lokasi+"\nArmada: "+armada(state.beratKg)+"\nNama: "+state.nama+"\nWhatsApp: "+state.wa+"\n\nOwner akan menghubungi Kakak untuk jadwal jemput. Barang ditimbang transparan di lokasi, pembayaran kontan/transfer setelah barang selesai dimuat.\n\nTerima kasih, Kak! 🙏");
+    if(!state.grmasukSaved){
+      state.grmasukSaved=true;
+      if(window.grmasukSimpanPenawaran)window.grmasukSimpanPenawaran({sumber:"chat",komoditas:LABELS[state.jenis],nama:state.nama,wa:state.wa,deskripsi:"Lokasi jemput: "+state.lokasi,lokasi:state.lokasi,berat:"±"+fmtKg(state.beratKg),armada:armada(state.beratKg),usulanJadwal:usulanJadwalChat()});
+    }
+    var ringkasan="PERMINTAAN PERSETUJUAN PENAWARAN (diolah AI Agent)\n\nHalo, saya ingin mengajukan penawaran penarikan barang bekas:\n\nJenis barang: "+LABELS[state.jenis]+"\nPerkiraan berat: ±"+fmtKg(state.beratKg)+"\nLokasi jemput: "+state.lokasi+"\nEstimasi armada: "+armada(state.beratKg)+"\nNama: "+state.nama+"\nWhatsApp: "+state.wa+"\n\nStatus: menunggu persetujuan owner.\nOwner cukup balas: SETUJU / UBAH JADWAL / TOLAK. Terima kasih.";
+    $("grchat-wa-btn").href="https://wa.me/6285353664560?text="+encodeURIComponent(ringkasan);
+    agentSay("✅ Ringkasan penawaran siap!\n\nJenis barang: "+LABELS[state.jenis]+"\nPerkiraan berat: ±"+fmtKg(state.beratKg)+"\nLokasi jemput: "+state.lokasi+"\nArmada: "+armada(state.beratKg)+"\nNama: "+state.nama+"\nWhatsApp: "+state.wa+"\n\nSatu langkah terakhir, Kak: klik tombol hijau \"Kirim ke WhatsApp Owner untuk Persetujuan\" di bawah, lalu tekan kirim di WhatsApp. Penawaran Kakak sudah saya olah, tinggal menunggu persetujuan owner — setelah disetujui, owner menghubungi Kakak untuk jadwal jemput. Barang ditimbang transparan di lokasi, pembayaran kontan/transfer setelah barang selesai dimuat.\n\nTerima kasih, Kak! 🙏");
     setQuick([]);
     actions.classList.add("grchat-show");
   }
