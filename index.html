@@ -467,5 +467,238 @@
   <a href="demo-agent.html" style="display:inline-block;background:#FF6B4A;color:#fff;font-weight:bold;padding:14px 28px;border-radius:999px;text-decoration:none;font-size:16px;">🤖 Coba Simulasi AI Juragan Rongsok</a>
   <p style="color:#173F5F;margin-top:10px;font-size:14px;">Lihat cara AI Agent mengelola usaha kamu</p>
 </div>
+<!-- ============================================================
+  AI Agent Pengunjung — Gudang Rongsok Sukabumi (SIMULASI)
+  Cara pasang: tempel SELURUH isi file ini di index.html
+  tepat sebelum </body>. Hapus tombol melayang lama yang
+  mengarah ke demo-agent.html#pengunjung bila ada.
+  ============================================================ -->
+<style>
+  .grchat-btn{position:fixed;right:18px;bottom:18px;z-index:99998;display:flex;align-items:center;gap:8px;background:#14532d;color:#fff;font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:13px 20px;border:2px solid #f59e0b;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
+  .grchat-btn:hover{background:#166534}
+  .grchat-backdrop{position:fixed;inset:0;z-index:99998;background:rgba(12,20,14,.45);display:none}
+  .grchat-backdrop.grchat-open{display:block}
+  .grchat-panel{position:fixed;right:18px;bottom:18px;z-index:99999;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100dvh - 36px));display:none;flex-direction:column;background:#ece5dd;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-sizing:border-box}
+  .grchat-panel.grchat-open{display:flex}
+  .grchat-panel *{box-sizing:border-box}
+  .grchat-head{background:#14532d;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  .grchat-avatar{width:40px;height:40px;border-radius:50%;background:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+  .grchat-head-title{font-weight:700;font-size:15px;line-height:1.25}
+  .grchat-head-sub{font-size:12px;opacity:.9}
+  .grchat-badge{background:#f59e0b;color:#1c1917;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.04em}
+  .grchat-close{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:6px}
+  .grchat-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+  .grchat-msg{max-width:85%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-line;box-shadow:0 1px 2px rgba(0,0,0,.15);color:#1c1917}
+  .grchat-agent{background:#fff;align-self:flex-start;border-top-left-radius:2px}
+  .grchat-user{background:#dcf8c6;align-self:flex-end;border-top-right-radius:2px}
+  .grchat-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+  .grchat-quick button{background:#fff;border:1.5px solid #14532d;color:#14532d;font:600 13px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}
+  .grchat-quick button:hover{background:#14532d;color:#fff}
+  .grchat-actions{display:none;flex-direction:column;gap:8px;padding:10px 12px;background:#f7f3ec;border-top:1px solid #ddd2c2}
+  .grchat-actions.grchat-show{display:flex}
+  .grchat-wa{display:block;text-align:center;background:#25d366;color:#06351a;font-weight:800;font-size:14px;padding:12px;border-radius:999px;text-decoration:none}
+  .grchat-restart{background:#fff;border:1.5px solid #14532d;color:#14532d;font:700 13px system-ui,sans-serif;padding:10px;border-radius:999px;cursor:pointer}
+  .grchat-note{font-size:11.5px;color:#6b6257;text-align:center;line-height:1.4}
+  .grchat-form{display:flex;gap:8px;padding:10px 12px;background:#f0ebe3}
+  .grchat-input{flex:1;border:1px solid #d6cbb8;border-radius:999px;padding:11px 15px;font:14px system-ui,sans-serif;outline:none;min-width:0}
+  .grchat-send{background:#14532d;color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:17px;cursor:pointer;flex:0 0 auto}
+  @media (max-width:560px){
+    .grchat-panel{right:12px;left:12px;bottom:12px;width:auto;height:min(92dvh,720px)}
+    .grchat-btn{right:14px;bottom:14px}
+  }
+</style>
+
+<button type="button" class="grchat-btn" id="grchat-open-btn" aria-haspopup="dialog">💬 Tanya AI Agent</button>
+<div class="grchat-backdrop" id="grchat-backdrop"></div>
+
+<section class="grchat-panel" id="grchat-panel" role="dialog" aria-modal="true" aria-label="Chat AI Agent Gudang Rongsok">
+  <div class="grchat-head">
+    <div class="grchat-avatar" aria-hidden="true">🤖</div>
+    <div>
+      <div class="grchat-head-title">AI Agent Gudang Rongsok</div>
+      <div class="grchat-head-sub">Online · siap bantu jual barang bekas</div>
+    </div>
+    <span class="grchat-badge">SIMULASI</span>
+    <button type="button" class="grchat-close" id="grchat-close-btn" aria-label="Tutup chat">×</button>
+  </div>
+  <div class="grchat-body" id="grchat-body"></div>
+  <div class="grchat-quick" id="grchat-quick"></div>
+  <div class="grchat-actions" id="grchat-actions">
+    <a class="grchat-wa" id="grchat-wa-btn" href="#" onclick="return false;">Lanjut ke WhatsApp Owner</a>
+    <button type="button" class="grchat-restart" id="grchat-restart-btn">Mulai ulang chat</button>
+    <div class="grchat-note">Ini simulasi AI Agent. Di sistem sungguhan, tombol WhatsApp tersambung ke nomor owner dan ringkasan penawaran terkirim otomatis.</div>
+  </div>
+  <form class="grchat-form" id="grchat-form">
+    <input class="grchat-input" id="grchat-input" type="text" placeholder="Ketik pesan…" autocomplete="off">
+    <button type="submit" class="grchat-send" aria-label="Kirim pesan">➤</button>
+  </form>
+</section>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  var panel=$("grchat-panel"), backdrop=$("grchat-backdrop"), body=$("grchat-body"),
+      quick=$("grchat-quick"), actions=$("grchat-actions"), form=$("grchat-form"), input=$("grchat-input");
+  var PRICES={
+    besi:"Kisaran contoh besi & baja scrap: Rp4.500–5.500/kg, tergantung jenis dan kondisi (plat, pipa, tulangan, mesin beda-beda).",
+    tembaga:"Kisaran contoh tembaga: Rp68.000–78.000/kg. Kuningan lebih rendah, sekitar Rp38.000–45.000/kg. Tergantung bersih tidaknya kabel/pipanya.",
+    kardus:"Kisaran contoh kertas & kardus: Rp1.500–2.000/kg, tergantung kering dan rapi tidaknya. Arsip kantor juga kami terima.",
+    elektronik:"Kisaran contoh elektronik & mesin bekas: Rp8.000–15.000/kg, sangat tergantung jenisnya (CPU, AC split, genset rusak beda-beda)."
+  };
+  var PRICE_NOTE="\n\nItu kisaran contoh ya, Kak — harga final mengikuti hasil timbang dan kondisi barang di lokasi, ditimbang transparan di depan Kakak.";
+  var LABELS={besi:"Besi & baja scrap",tembaga:"Tembaga & kuningan",kardus:"Kertas & kardus",elektronik:"Elektronik & mesin bekas"};
+  var state;
+  function resetState(){ state={step:"idle",jenis:null,beratKg:null,lokasi:null,nama:null,wa:null}; }
+  resetState();
+  function addMsg(text,who){
+    var d=document.createElement("div");
+    d.className="grchat-msg "+(who==="user"?"grchat-user":"grchat-agent");
+    d.textContent=text;
+    body.appendChild(d);
+    body.scrollTop=body.scrollHeight;
+    return d;
+  }
+  function agentSay(text){ addMsg(text,"agent"); }
+  function setQuick(items){
+    quick.innerHTML="";
+    (items||[]).forEach(function(label){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=label;
+      b.addEventListener("click",function(){ handleUser(label); });
+      quick.appendChild(b);
+    });
+  }
+  function defaultQuick(){ setQuick(["Harga besi berapa?","Mau jual barang bekas","Bisa jemput ke mana?","Cara bayarnya gimana?"]); }
+  function greet(){
+    agentSay("Halo Kak! 👋 Saya AI Agent Gudang Rongsok Sukabumi.\n\nSaya bisa bantu cek kisaran harga barang bekas, area jemput, dan buatkan penawaran jemput ke lokasi Kakak.\n\nMau jual barang apa, Kak?");
+    defaultQuick();
+  }
+  function detectJenis(t){
+    if(/tembaga|kuningan|kabel/.test(t)) return "tembaga";
+    if(/kardus|kertas|arsip|koran/.test(t)) return "kardus";
+    if(/elektronik|cpu|komputer|ac |genset|mesin cuci|kulkas/.test(t)) return "elektronik";
+    if(/besi|baja|plat|pipa|tulangan|mesin/.test(t)) return "besi";
+    return null;
+  }
+  function parseBerat(t){
+    var m=t.replace(/\./g,"").replace(",",".").match(/(\d+(?:\.\d+)?)\s*(ton|kg|kilo|kwintal|kuintal)?/);
+    if(!m) return null;
+    var n=parseFloat(m[1]);
+    if(!isFinite(n)||n<=0) return null;
+    if(m[2]==="ton") n*=1000;
+    if(m[2]==="kwintal"||m[2]==="kuintal") n*=100;
+    return Math.round(n);
+  }
+  function armada(kg){ if(kg<=800) return "Mobil Pick-Up"; if(kg<=3000) return "Truk Engkel"; return "Truk Fuso"; }
+  function fmtKg(kg){ return kg.toLocaleString("id-ID")+" kg"; }
+  function startOffer(jenis){
+    state.step="jenis";
+    if(jenis){ state.jenis=jenis; askBerat(); return; }
+    agentSay("Siap, Kak. Barang yang mau dijual jenis apa?\n\n• Besi & baja scrap\n• Tembaga & kuningan\n• Kertas & kardus\n• Elektronik & mesin bekas");
+    setQuick(["Besi","Tembaga","Kardus","Elektronik"]);
+  }
+  function askBerat(){
+    state.step="berat";
+    agentSay("Oke, "+LABELS[state.jenis]+".\nPerkiraan beratnya berapa, Kak? Contoh: 500 kg atau 2 ton.");
+    setQuick(["500 kg","1 ton","2 ton","3.500 kg"]);
+  }
+  function askLokasi(){
+    state.step="lokasi";
+    agentSay("Berat ±"+fmtKg(state.beratKg)+", armada yang disiapkan "+armada(state.beratKg)+".\n\nLokasi jemputnya di daerah mana, Kak? (Sukabumi & sekitarnya)");
+    setQuick(["Cisaat","Kota Sukabumi","Cibadak","Sukalarang"]);
+  }
+  function askKontak(){
+    state.step="kontak";
+    agentSay("Terakhir, nama dan nomor WhatsApp Kakak berapa? Biar owner bisa hubungi untuk jadwal jemput.\n\nContoh: Budi, 0812xxxxxxx");
+    setQuick(["Pakai data contoh"]);
+  }
+  function finishOffer(){
+    state.step="done";
+    agentSay("✅ Penawaran terkirim ke owner!\n\nJenis barang: "+LABELS[state.jenis]+"\nPerkiraan berat: ±"+fmtKg(state.beratKg)+"\nLokasi jemput: "+state.lokasi+"\nArmada: "+armada(state.beratKg)+"\nNama: "+state.nama+"\nWhatsApp: "+state.wa+"\n\nOwner akan menghubungi Kakak untuk jadwal jemput. Barang ditimbang transparan di lokasi, pembayaran kontan/transfer setelah barang selesai dimuat.\n\nTerima kasih, Kak! 🙏");
+    setQuick([]);
+    actions.classList.add("grchat-show");
+  }
+  function faq(t){
+    var jenis=detectJenis(t);
+    if(/(harga|berapa|per kg|per kilo)/.test(t) && jenis){
+      agentSay(PRICES[jenis]+PRICE_NOTE+"\n\nKalau mau, saya bantu buatkan penawaran jemputnya sekalian, Kak.");
+      setQuick(["Mau jual barang bekas","Harga tembaga berapa?","Harga kardus berapa?"]);
+      return true;
+    }
+    if(/(jemput|area|wilayah|daerah)/.test(t)){
+      agentSay("Kami melayani jemput ke seluruh Sukabumi & sekitarnya dengan armada sendiri, dari pick-up sampai truk fuso, sekalian tenaga bongkar muat.");
+      defaultQuick(); return true;
+    }
+    if(/(minimal|minimum|paling sedikit)/.test(t)){
+      agentSay("Untuk jemput ke lokasi, minimal sekitar 100 kg ya, Kak, biar ongkos armadanya masuk. Di bawah itu bisa antar langsung ke gudang kami.");
+      defaultQuick(); return true;
+    }
+    if(/(bayar|pembayaran|kontan|transfer|cash)/.test(t)){
+      agentSay("Pembayaran kontan atau transfer, diselesaikan langsung saat barang selesai dimuat — tanpa tunda, Kak.");
+      defaultQuick(); return true;
+    }
+    if(/(timbang|timbangan|jujur)/.test(t)){
+      agentSay("Penimbangan transparan langsung di lokasi Kakak memakai timbangan digital, Kakak bisa lihat sendiri angkanya.");
+      defaultQuick(); return true;
+    }
+    if(/(jam|buka|tutup|hari)/.test(t)){
+      agentSay("Kami melayani setiap hari jam 08.00–17.00 WIB, Kak. Di luar jam itu penawaran tetap bisa masuk, dibalas di jam layanan berikutnya.");
+      defaultQuick(); return true;
+    }
+    return false;
+  }
+  function handleUser(raw){
+    var text=(raw||"").trim();
+    if(!text) return;
+    addMsg(text,"user");
+    var t=text.toLowerCase();
+    if(state.step==="jenis"){
+      var j=detectJenis(t);
+      if(j){ state.jenis=j; askBerat(); }
+      else agentSay("Maaf Kak, jenisnya yang mana ya: besi, tembaga, kardus, atau elektronik?");
+      return;
+    }
+    if(state.step==="berat"){
+      var kg=parseBerat(t);
+      if(kg){ state.beratKg=kg; askLokasi(); }
+      else agentSay("Perkiraan beratnya berapa kg/ton, Kak? Contoh: 500 kg atau 2 ton.");
+      return;
+    }
+    if(state.step==="lokasi"){ state.lokasi=text; askKontak(); return; }
+    if(state.step==="kontak"){
+      if(/data contoh/.test(t)){ state.nama="Budi (contoh)"; state.wa="0812-3456-7890 (contoh)"; }
+      else{
+        state.nama=(text.split(/[,;]/)[0]||text).trim();
+        var num=text.match(/(\+?62|0)8[\d\s-]{7,}/);
+        state.wa=num?num[0].trim():"(belum terbaca — owner akan konfirmasi)";
+      }
+      finishOffer(); return;
+    }
+    if(/(jual|penawaran|tawar)/.test(t) && !/(harga|berapa)/.test(t)){ startOffer(detectJenis(t)); return; }
+    if(faq(t)) return;
+    agentSay("Siap, Kak. Saya bisa bantu soal kisaran harga per kg, area jemput, minimal berat, cara pembayaran, atau langsung buatkan penawaran jemput.\n\nMau yang mana, Kak?");
+    defaultQuick();
+  }
+  function openChat(){
+    panel.classList.add("grchat-open");
+    backdrop.classList.add("grchat-open");
+    if(!body.children.length) greet();
+    setTimeout(function(){ input.focus(); },50);
+  }
+  function closeChat(){
+    panel.classList.remove("grchat-open");
+    backdrop.classList.remove("grchat-open");
+  }
+  function restart(){ resetState(); body.innerHTML=""; actions.classList.remove("grchat-show"); greet(); }
+  $("grchat-open-btn").addEventListener("click",openChat);
+  $("grchat-close-btn").addEventListener("click",closeChat);
+  backdrop.addEventListener("click",closeChat);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeChat(); });
+  $("grchat-restart-btn").addEventListener("click",restart);
+  form.addEventListener("submit",function(e){ e.preventDefault(); var v=input.value; input.value=""; handleUser(v); });
+})();
+</script>
+<!-- ===== akhir AI Agent Pengunjung Gudang Rongsok ===== -->
 </body>
 </html>
